@@ -1,0 +1,67 @@
+name: Update subscription
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['main.py', '.github/workflows/update.yml']
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: subscription-update
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install sing-box
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=1.12.12
+          name="sing-box-${version}-linux-amd64"
+          curl --fail --silent --show-error --location --retry 2 "https://github.com/SagerNet/sing-box/releases/download/v${version}/${name}.tar.gz" -o "$RUNNER_TEMP/sing-box.tar.gz"
+          tar -xzf "$RUNNER_TEMP/sing-box.tar.gz" -C "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/$name/sing-box" /usr/local/bin/sing-box
+          sing-box version
+      - name: Test subscription
+        run: python main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-subscription
+          path: output/
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-subscription
+          path: output
+      - name: Commit verified subscription
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp output/subscription.txt output/subscription_base64.txt output/status.json .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add subscription.txt subscription_base64.txt status.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update verified subscription'
+          git pull --rebase origin main
+          git push origin HEAD:main
