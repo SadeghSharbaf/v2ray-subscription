@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['main.py', '.github/workflows/update.yml']
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '17 */5 * * *'
 permissions:
   contents: read
 concurrency:
