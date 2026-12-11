@@ -1,15 +1,15 @@
 {
-  "updated_at_utc": "2026-12-11T03:35:00.024359+00:00",
+  "updated_at_utc": "2026-12-11T22:02:22.658421+00:00",
   "source": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub1.txt",
-  "source_unique": 491,
-  "tested": 223,
+  "source_unique": 486,
+  "tested": 222,
   "skipped": {
-    "equivalent_duplicate": 263,
-    "unsupported_or_invalid": 5
+    "equivalent_duplicate": 258,
+    "unsupported_or_invalid": 6
   },
-  "passed": 65,
-  "published": 65,
-  "fastest_ms": 106,
-  "slowest_published_ms": 3944,
+  "passed": 52,
+  "published": 52,
+  "fastest_ms": 42,
+  "slowest_published_ms": 5199,
   "test": "HTTPS 204 through actual proxy from GitHub runner; not ICMP or local ISP latency"
 }
